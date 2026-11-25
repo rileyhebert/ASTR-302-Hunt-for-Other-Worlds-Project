@@ -1,15 +1,14 @@
 import os
+import glob
 import numpy as np
 from astropy.io import fits
 
-input_path = "/home/<netID>/hunt_other_worlds/rflat2"
-output_path = "/home/<netID>/hunt_other_worlds"
+input_path = "19nov26"
+output_path = "master_files"
 
-def types(i, f):
-    return [os.path.join(input_path, f"r.{n:04d}.fits") for n in range(i, f+1)]
 
-bias = [a for a in types(1, 99)] #bias files in rflat2
-flat = [a for a in types(100, 699)] #flat files in R band, in rflat2
+bias = list(sorted(glob.glob(os.path.join(input_path, "bias*"))))
+flat = list(sorted(glob.glob(os.path.join(input_path, "rflat*")))) #flat files in R band, in rflat2
 print(f"Found {len(bias)} bias and {len(flat)} flat")
 
 #Median of the biases
@@ -28,3 +27,4 @@ hdr["NCOMBINE"] = len(flat)
 fits.writeto(os.path.join(output_path, "median_flat.fits"),
              median_flat, hdr, overwrite=True)
 print(f"Wrote median bias and flat files to {output_path}")
+
