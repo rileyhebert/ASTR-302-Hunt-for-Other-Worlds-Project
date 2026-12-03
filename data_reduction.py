@@ -11,7 +11,7 @@ from photutils.segmentation import detect_sources
 from scipy.ndimage import gaussian_filter, binary_dilation
 
 
-folder      = r"<path-to-wasp2raw>"          # folder with the 400 FITS files
+folder      = r"<path-to-wasp2raw>"         
 bias_file = "median_bias.fits"
 flat_file = "median_flat.fits"
 outdir      = "results2"
