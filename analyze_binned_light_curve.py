@@ -49,7 +49,7 @@ def bin_data(name):
         sliced_flux_errs = flux_errs[i:i+n]
         binned_flux = np.median(sliced_fluxes)
         binned_fluxes[l] = binned_flux
-        binned_flux_err = np.median(sliced_flux_errs)
+        binned_flux_err = 1/j*np.sqrt(sum(err**2 for err in sliced_flux_errs))
         binned_flux_errs[l] = binned_flux_err
         binned_time = np.median(sliced_times)
         binned_times[l] = binned_time
@@ -57,7 +57,21 @@ def bin_data(name):
     print(f"Cut off last {len(times)-i} data points")
     binned_times = binned_times/60 #puts time back in hours
     return {"time":binned_times,"flux":binned_fluxes,"err":binned_flux_errs}
+
         
+def calc_radius(fluxes,flux_errs):
+    depth = 1 - np.min(fluxes)
+    star_radius = 5.6351e8 #in m
+    star_err = 9.0441e6
+    depth_err = flux_errs[np.argmin(fluxes)]
+    planet_radius = star_radius*np.sqrt(depth)
+    planet_err = np.sqrt(depth*star_err**2+star_radius**2/4/depth*depth_err**2)
+    p_r_jup = planet_radius/6.9911e7
+    p_err_jup = planet_err/6.9911e7
+    print(f"The planet's radius is {planet_radius} \u00b1 {planet_err} meters" 
+          f" or {p_r_jup} \u00b1 {p_err_jup} Jupiter radii")
+    
+    
 
 
 def ratio(num, num_err, den, den_err):
@@ -103,10 +117,13 @@ def main():
     ax.set_ylabel("Target Relative Flux")
     ax.grid(alpha=0.3)
     ax.set_ylim([0.98, 1.015])
+    ax.set_title("Exoplanet Light Curve")
     axes[-1, 0].set_xlabel(xlabel)
     fig.tight_layout()
     fig.savefig(plot_name, dpi=150)
     print(f"Saved {plot_name} and {output_file}")
+    
+    calc_radius(rel[good], rel_err[good])
 
 main()
             
