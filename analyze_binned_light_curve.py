@@ -60,7 +60,11 @@ def bin_data(name):
 
         
 def calc_radius(fluxes,flux_errs):
-    depth = 1 - np.min(fluxes)
+    baseline = []
+    for flux in fluxes:
+        if flux>=1.0:
+            baseline.append(flux)
+    depth = np.mean(np.array(baseline)) - np.min(fluxes)
     star_radius = 5.6351e8 #in m
     star_err = 9.0441e6
     depth_err = flux_errs[np.argmin(fluxes)]
